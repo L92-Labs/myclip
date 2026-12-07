@@ -36,7 +36,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================================================
-github.com/ebitengine/purego v0.11.2 — LICENSE
+github.com/ebitengine/purego v0.11.3 — LICENSE
 ========================================================================
 
                                  Apache License
@@ -918,7 +918,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ========================================================================
-golang.org/x/image v0.47.0 — LICENSE
+golang.org/x/image v0.48.0 — LICENSE
 ========================================================================
 
 Copyright 2009 The Go Authors.
@@ -950,7 +950,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================================================
-Go fonts (golang.org/x/image v0.47.0)
+Go fonts (golang.org/x/image v0.48.0)
 ========================================================================
 
 These fonts were created by the Bigelow & Holmes foundry specifically for the
@@ -991,7 +991,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================================================
-golang.org/x/text v0.43.0 — LICENSE
+golang.org/x/text v0.44.0 — LICENSE
 ========================================================================
 
 Copyright 2009 The Go Authors.
