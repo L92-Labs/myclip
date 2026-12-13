@@ -12,17 +12,18 @@ days.
    in mygo.json and the release notes in docs/RELEASE_NOTES.md in that PR.
 2. Regenerate notices (`python3 scripts/licenses.py`) after dependency
    changes. CI verifies notices and installer contents.
-3. Tag the main commit with exactly `v` plus the mygo.json version:
+3. Tag the verified main commit with exactly `v` plus the `mygo.json`
+   version. This example publishes the 0.1.1 preview.
 
    ```sh
    git switch main
    git pull --ff-only
-   git tag v0.1.0
-   git push origin v0.1.0
+   git tag -a v0.1.1 -m 'MyClip 0.1.1 preview'
+   git push origin refs/tags/v0.1.1
    ```
 
 4. The tag workflow verifies the version and main ancestry, repeats the
-   full gates, gathers all eight installers, creates SHA256SUMS and GitHub
+   full gates, gathers all eight packages, creates SHA256SUMS and GitHub
    build-provenance attestations, and uploads them to a draft Release. It
    publishes the prerelease only after all artifacts have uploaded.
 5. Download and check a release on a real desktop. Never label the preview
@@ -40,17 +41,17 @@ remove that draft before rerunning the release job, or prepare a new version.
 - `myclip-VERSION-windows-amd64-setup.exe` and `.zip`
 - `SHA256SUMS`
 
-All installers include the project license, Maccy/Lucide attribution and
+All packages include the project license, Maccy/Lucide attribution and
 dependency notices. macOS verification checks both architectures of the app
 and SQLite library and verifies the app's signature. Linux verification
 checks notices and SQLite in both the Debian and portable packages. Windows
-verification checks the executable's PE header and the archive's notices.
+verification checks both executable headers and checks that the portable
+ZIP contains the application, SQLite and notices.
 
 ## Signing and permissions
 
-Preview builds use MyGo's ad-hoc signature. No Developer ID certificate or
-notarization credentials are configured. The release notes and README must
-retain that limitation until signing/notarization is implemented and tested.
+macOS preview builds use MyGo's ad-hoc signature. Windows packages are
+unsigned. Document both in the release notes and README.
 
 Normal jobs have contents:read only. The tag-only publisher gets contents,
 OIDC and attestation write permissions. It never runs pull-request code in

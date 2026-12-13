@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 — preview
+
+- Added Windows x86-64 installer and portable ZIP with bundled SQLite.
+  Windows builds support clipboard history, tray controls and local OCR.
+- Edit and rename clips, paste snippets with placeholders, and use
+  regular-expression rules to pin or expire matching clips.
+- Export and import history and settings together as a JSON backup.
+- Updated Go and MyGo dependencies and bundled Windows dependency notices.
+
 ## 0.1.0 — initial public preview
 
 - Local clipboard history for macOS and Linux: text, rich text, images,

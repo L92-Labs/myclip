@@ -3,116 +3,56 @@
 [![CI](https://github.com/L92-Labs/myclip/actions/workflows/ci.yml/badge.svg)](https://github.com/L92-Labs/myclip/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A local-only clipboard history for the menu bar on macOS and Linux, with a
-Windows preview. Copy something, then find it again in MyClip.
-No account, cloud, or telemetry. The macOS and Linux packages run offline.
-Windows builds may need a [one-time SQLite download](#privacy-and-security).
-Open source (MIT).
-<!-- source: main.go:77, scripts/build-mac.sh:77, scripts/build-linux.sh:39, .github/workflows/ci.yml:120, MyGo v0.6.2 cmd/mygo/build.go:200,275,330 and plugins/sqlite/library.go:83, LICENSE:1 -->
-
-## Quick start
-
-On an x86-64 or ARM64 Linux desktop with X11 or XWayland, run this from the
-root of a fresh clone. You need Bash, Go matching [go.mod](go.mod), Python 3,
-GTK 3, OpenGL/EGL, Fontconfig and FreeType.
-<!-- source: CONTRIBUTING.md:8, go.mod:3, scripts/build-linux.sh:1, scripts/build-linux.sh:30, main.go:50 -->
-
-```sh
-arch=$(go env GOHOSTARCH) &&
-  GOARCH="$arch" scripts/build-linux.sh \
-    --arch "$arch" &&
-  (cd "build/linux-$arch" &&
-    ./myclip --toggle)
-```
-<!-- source: scripts/build-linux.sh:2, scripts/build-linux.sh:24, scripts/build-linux.sh:37, mygo.json:7, .github/workflows/ci.yml:138, main.go:91, main.go:227 -->
-
-For macOS and Linux downloads or Windows source builds, see
-[Download and install](#download-and-install).
-<!-- source: GitHub release v0.1.0 assets, .github/workflows/ci.yml:120 -->
+A local clipboard history for macOS, Linux and Windows. Copy something,
+then find it again in MyClip. Release packages run offline without an
+account or telemetry.
 
 ## Download and install
 
-[Release v0.1.0](https://github.com/L92-Labs/myclip/releases/tag/v0.1.0)
-publishes the macOS and Linux packages below with `SHA256SUMS`.
-<!-- source: GitHub release v0.1.0 assets -->
+Choose your package from the [v0.1.1 preview](https://github.com/L92-Labs/myclip/releases/tag/v0.1.1).
 
 | System | Download | Install |
 |---|---|---|
-| macOS, Apple Silicon or Intel | `myclip-0.1.0-macos-universal.dmg` (or `.zip`) | Open the DMG or extract the ZIP, then drag MyClip to Applications |
-| Linux x86-64 | `myclip-0.1.0-linux-amd64.deb` or `.tar.gz` | Debian/Ubuntu: `sudo apt install "./myclip-0.1.0-linux-amd64.deb"` |
-| Linux ARM64 | `myclip-0.1.0-linux-arm64.deb` or `.tar.gz` | Debian/Ubuntu: `sudo apt install "./myclip-0.1.0-linux-arm64.deb"` |
+| macOS, Apple Silicon or Intel | Universal DMG or ZIP | Open the DMG or extract the ZIP, then move MyClip to Applications |
+| Linux x86-64 | amd64 DEB or tar.gz | On Debian/Ubuntu, run `sudo apt install ./myclip-0.1.1-linux-amd64.deb` |
+| Linux ARM64 | arm64 DEB or tar.gz | On Debian/Ubuntu, run `sudo apt install ./myclip-0.1.1-linux-arm64.deb` |
+| Windows x86-64 | Setup EXE or portable ZIP | Run the per-user installer or extract the entire ZIP and run `myclip.exe` |
 
-On Linux, install the runtime libraries listed under [Build](#build). The
-Debian package declares its dependencies, including MyGo's WebKitGTK package
-requirement. For the portable archive, unpack it into a separate directory
-and run the bundled executable from there. This example starts in the Linux
-x86-64 download directory and uses a POSIX shell with `tar`.
-<!-- source: v0.1.0 Linux tar.gz contents, scripts/release.py:24, MyGo v0.6.2 cmd/mygo/deb.go:36 -->
+macOS packages are ad-hoc signed and unnotarized. If Gatekeeper blocks first
+launch, verify the download before using Open Anyway in System Settings ›
+Privacy & Security. Pasting into another app requires Accessibility permission.
+Windows packages are unsigned. [Apple's Gatekeeper guide](https://support.apple.com/en-us/102445)
+
+For the portable Linux package, install the desktop runtime libraries under
+[Build](#build). Extract the whole archive and launch from its directory.
+This example uses the x86-64 download.
 
 ```sh
 portable_dir=$(mktemp -d) &&
-  tar -xzf "myclip-0.1.0-linux-amd64.tar.gz" -C "$portable_dir" &&
+  tar -xzf "myclip-0.1.1-linux-amd64.tar.gz" -C "$portable_dir" &&
   (cd "$portable_dir" && ./myclip --toggle)
 ```
 
-For a per-user installation, the Linux source build generates `install.sh`
-separately from the archive. After building for Linux x86-64 with the
-prerequisites under [Build](#build), run the installer from the clone root as
-your regular user. The example below builds first, then passes the archive
-path explicitly. The installer adds a desktop entry and a `myclip` command
-and checks for WebKitGTK.
-<!-- source: scripts/build-linux.sh:2, mygo.json:7, MyGo v0.6.2 cmd/mygo/installscript.go:124,166,203,215,249 -->
+### Verify your download
+
+Download `SHA256SUMS` with your package. Compare the hash from one of the
+commands below against the corresponding line in the manifest.
 
 ```sh
-scripts/build-linux.sh --arch amd64 &&
-  sh "build/linux-amd64/install.sh" "build/linux-amd64/myclip-0.1.0-linux-amd64.tar.gz"
+shasum -a 256 myclip-0.1.1-macos-universal.dmg     # macOS
+sha256sum myclip-0.1.1-linux-amd64.tar.gz          # Linux
 ```
-
-Release v0.1.0 has no Windows downloads. On Windows x86-64, install Go
-matching [go.mod](go.mod) and build from the clone root in PowerShell.
-[CI](https://github.com/L92-Labs/myclip/actions/workflows/ci.yml) also builds a
-Windows installer and portable ZIP. Ordinary CI runs retain downloadable
-build artifacts for 14 days.
-<!-- source: GitHub release v0.1.0 assets, .github/workflows/ci.yml:96,120,147, docs/RELEASING.md:3 -->
 
 ```powershell
-go build -trimpath -ldflags "-s -w" -o myclip.exe .
+Get-FileHash -Algorithm SHA256 .\myclip-0.1.1-windows-amd64-setup.exe
 ```
 
-On first launch, this executable downloads MyGo's SQLite DLL when no SQLite
-library is configured, sits next to the executable, or is already cached. A
-configured path or an adjacent file that exists but cannot be loaded makes
-startup fail instead. The CI installer and ZIP use the same executable and
-also omit the DLL.
-<!-- source: main.go:145, internal/store/store.go:57, .github/workflows/ci.yml:115, scripts/windows.iss:24, MyGo v0.6.2 plugins/sqlite/library.go:35-59,92-109 and plugins/sqlite/mygo-plugin.json:27 -->
-
-macOS preview builds are **ad-hoc signed, not Developer ID signed or notarized**.
-Gatekeeper may block first launch; use System Settings › Privacy & Security ›
-Open Anyway after checking the download. Do not disable Gatekeeper globally.
-On macOS, pasting into another app needs Accessibility permission. Copying
-and search work without it.
-<!-- source: app_popup.go:131,152, internal/native/input_darwin.go:123, internal/popup/popup.go:202, https://support.apple.com/en-us/102445 -->
-Checksums detect changed downloads. To verify GitHub build provenance,
-install and authenticate the GitHub CLI, then run this example from the
-download directory.
-<!-- source: v0.1.0 .github/workflows/ci.yml:161, gh attestation verify --help -->
+To verify build provenance, authenticate with GitHub CLI and run
+`gh attestation verify` against your file. [GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations#verifying-artifact-attestations-with-the-github-cli)
 
 ```sh
-gh attestation verify "myclip-0.1.0-linux-amd64.tar.gz" --repo L92-Labs/myclip
+gh attestation verify myclip-0.1.1-linux-amd64.tar.gz --repo L92-Labs/myclip
 ```
-
-Check downloads from the release directory using the checksum tool for your OS.
-
-```sh
-case "$(uname -s)" in
-  Darwin) shasum -a 256 -c SHA256SUMS ;;
-  Linux)  sha256sum -c SHA256SUMS ;;
-esac
-```
-<!-- source: v0.1.0 SHA256SUMS release asset -->
-
-`SHA256SUMS` lists every installer; download all files to check the entire
-manifest, or compare the hash of just the installer you downloaded.
 
 ![MyClip on Linux with a launch checklist selected beside clipboard history](docs/screenshots/linux-history.png)
 
@@ -180,14 +120,10 @@ See the [Awesome MyGo listing](https://awesomemygo.dev/apps/myclip).
 
 ## Privacy and security
 
-- **Offline runtime.** The macOS and Linux packages bundle SQLite and
-  MyClip runs without network access. Windows source and CI builds do not
-  bundle SQLite: on first launch they download MyGo's SQLite DLL unless a
-  library is configured, sits next to the executable, or is already cached.
-  MyGo verifies the download against its SHA-256. For development,
-  `scripts/dev-mac.sh` can fetch SQLite when preparing the app, and
-  `go test` can fetch it when a test opens the database.
-  <!-- source: scripts/build-mac.sh:77, scripts/build-linux.sh:39, scripts/dev-mac.sh:11, main.go:77, .github/workflows/ci.yml:120, MyGo v0.6.2 cmd/mygo/build.go:200,275,330, cmd/mygo/dev.go:558 and plugins/sqlite/library.go:59 -->
+- **Offline runtime.** The release packages for macOS, Linux and Windows
+  bundle SQLite. Source builds and tests can fetch MyGo's SQLite library
+  during development.
+  <!-- source: scripts/release.py, .github/workflows/ci.yml, MyGo v0.11.1 native/lib_ffi.go -->
 - **Marked secrets are skipped during automatic capture.** Before reading
   clipboard contents, MyClip checks the clipboard types for concealed or
   transient markers and skips copies carrying those markers without storing
@@ -296,6 +232,11 @@ scripts/build-linux.sh    # test and build the binary, packages and install.sh
 scripts/linux-smoke.sh    # end-to-end on a virtual display
 ```
 
+From the clone root, launch the Linux build with
+`(cd "build/linux-$(go env GOHOSTARCH)" && ./myclip --toggle)`. For per-user
+installation, run the generated `install.sh` with the path to the matching
+tar.gz. The installer adds a desktop entry and a `myclip` command.
+
 | Linux needs | for |
 |---|---|
 | GTK 3, OpenGL/EGL, Fontconfig/FreeType | native window, rendering and fonts |
@@ -315,6 +256,18 @@ MyClip skips copies marked with KDE's `x-kde-passwordManagerHint` before
 reading their contents. In the popup key map, ⌘ is Ctrl on Linux and
 Windows. The Linux global shortcut ⇧⌘C uses ⇧+Super+C.
 <!-- source: internal/native/pasteboard_linux.go:32,57,134, internal/capture/capturer.go:133, internal/settings/settings.go:76, scripts/linux-smoke.sh:67, MyGo v0.6.2 ui/keys.go:112 -->
+
+On Windows x86-64, install Go matching [go.mod](go.mod) and build from the
+clone root in PowerShell.
+
+```powershell
+go build -o myclip.exe .
+.\myclip.exe
+```
+
+[CI](https://github.com/L92-Labs/myclip/actions/workflows/ci.yml) builds the
+Windows installer and portable ZIP with the SQLite DLL. Ordinary CI runs
+retain downloadable packages for 14 days.
 
 ## Layout
 

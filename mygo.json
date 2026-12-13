@@ -1,7 +1,7 @@
 {
   "name": "myclip",
   "identifier": "com.l92labs.myclip",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "copyright": "Copyright (c) 2026 L92-Labs / loiu92",
   "resources": ["LICENSE", "NOTICE.md", "THIRD_PARTY_NOTICES.txt"],
   "out": "build",
