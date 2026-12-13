@@ -27,10 +27,26 @@ if [ -z "${MYCLIP_SMOKE_BINARY:-}" ]; then go build -o "$app_bin" .; fi
 go build -o "$work/cliphelper" ./_tools/cliphelper
 ok "built"
 
-Xvfb -displayfd 3 -screen 0 1280x800x24 3>"$work/display" >"$work/xvfb.log" 2>&1 & pids+=($!)
-for _ in {1..50}; do [ ! -s "$work/display" ] || break; sleep 0.1; done
-[ -s "$work/display" ] || die "Xvfb did not start"
-export DISPLAY=":$(cat "$work/display")"
+# Wait for the server's display number, including the terminating newline.
+# Busy hosted runners can take longer than five seconds to initialize X11.
+: >"$work/display"
+Xvfb -displayfd 3 -screen 0 1280x800x24 3>"$work/display" >"$work/xvfb.log" 2>&1 &
+xvfb_pid=$!
+pids+=("$xvfb_pid")
+display_number=
+for _ in {1..300}; do
+	if read -r number <"$work/display" && [[ "$number" =~ ^[0-9]+$ ]]; then
+		display_number="$number"
+		break
+	fi
+	kill -0 "$xvfb_pid" 2>/dev/null || break
+	sleep 0.1
+done
+if [ -z "$display_number" ]; then
+	tail -30 "$work/xvfb.log" >&2
+	die "Xvfb did not report a display number within 30 seconds"
+fi
+export DISPLAY=":$display_number"
 wm=0
 if command -v openbox >/dev/null; then openbox >"$work/wm.log" 2>&1 & pids+=($!); wm=1; sleep 1; fi
 export XDG_CONFIG_HOME="$work/home/.config"
