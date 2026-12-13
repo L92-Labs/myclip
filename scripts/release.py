@@ -23,30 +23,31 @@ def collect(target):
     required = {"LICENSE", "NOTICE.md", "THIRD_PARTY_NOTICES.txt"}
     if system == "linux":
         machine = {"amd64": 62, "arm64": 183}[arch]
-        for binary in [source / "myclip", source / "libmygo-sqlite3.so"]:
+        for binary in [source / "myclip", source / "libSqlitecore.so"]:
             header = binary.read_bytes()[:20]
             if header[:6] != b"\x7fELF\x02\x01" or int.from_bytes(header[18:20], "little") != machine:
                 raise RuntimeError(f"Wrong ELF architecture for {target}: {binary.name}")
         archive = next(source.glob("*.tar.gz"))
         with tarfile.open(archive) as tf:
             names = {Path(x.name).name for x in tf.getmembers()}
-            if not required <= names or "libmygo-sqlite3.so" not in names:
+            if not required <= names or "libSqlitecore.so" not in names:
                 raise RuntimeError("Portable archive is missing bundled notices or SQLite")
         deb = next(source.glob("*.deb"))
         if subprocess.check_output(["dpkg-deb", "-f", str(deb), "Architecture"], text=True).strip() != arch:
             raise RuntimeError("Debian architecture does not match the build target")
         listing = subprocess.check_output(["dpkg-deb", "--contents", str(deb)], text=True)
-        if any(x not in listing for x in required | {"libmygo-sqlite3.so"}):
+        if any(x not in listing for x in required | {"libSqlitecore.so"}):
             raise RuntimeError("Debian package is missing bundled notices or SQLite")
         for path, suffix in [(archive, "tar.gz"), (deb, "deb")]:
             shutil.copy2(path, output / f"{name}-linux-{arch}.{suffix}")
     elif target == "darwin/universal":
         app = next(source.glob("*.app"))
         resources = app / "Contents/Resources"
-        if any(not (resources / x).is_file() for x in required | {"libmygo-sqlite3.dylib"}):
+        sqlite = resources / "libSqlitecore.dylib"
+        if not sqlite.is_file() or any(not (resources / x).is_file() for x in required):
             raise RuntimeError("macOS bundle is missing notices or SQLite")
         subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
-        for binary in [app / "Contents/MacOS/myclip", resources / "libmygo-sqlite3.dylib"]:
+        for binary in [app / "Contents/MacOS/myclip", sqlite]:
             arches = subprocess.check_output(["lipo", "-archs", str(binary)], text=True).split()
             if set(arches) != {"arm64", "x86_64"}:
                 raise RuntimeError(f"Not universal: {binary.name}: {arches}")
@@ -60,8 +61,8 @@ def collect(target):
         archive = next(source.glob("*.zip"))
         with zipfile.ZipFile(archive) as zf:
             names = {Path(x).name for x in zf.namelist()}
-            if not required <= names or "myclip.exe" not in names:
-                raise RuntimeError("Windows archive is missing bundled notices or the executable")
+            if not (required | {"myclip.exe", "Sqlitecore.dll"}) <= names:
+                raise RuntimeError("Windows archive is missing bundled notices, SQLite or the executable")
         shutil.copy2(archive, output / f"{name}-windows-amd64.zip")
         setup = next(source.glob("myclip-setup*.exe"))
         if setup.read_bytes()[:2] != b"MZ":
