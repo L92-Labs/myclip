@@ -114,9 +114,18 @@ esac
 `SHA256SUMS` lists every installer; download all files to check the entire
 manifest, or compare the hash of just the installer you downloaded.
 
+![MyClip on Linux with a launch checklist selected beside clipboard history](docs/screenshots/linux-history.png)
+
+Use the arrow keys to select a clip. Press Space to toggle the preview.
+
+<details>
+<summary>Search an image by its text</summary>
+
 ![MyClip on Linux: searching a screenshot by recognized text](docs/screenshots/linux-ocr-search.png)
 
-The screenshot uses synthetic clipboard content on an X11 virtual desktop.
+</details>
+
+Both screenshots use synthetic clipboard content on an X11 virtual desktop.
 
 ## What it does
 
