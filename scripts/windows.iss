@@ -23,6 +23,7 @@ CloseApplications=yes
 
 [Files]
 Source: "..\build\windows-amd64\myclip.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\build\windows-amd64\Sqlitecore.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\NOTICE.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\THIRD_PARTY_NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
