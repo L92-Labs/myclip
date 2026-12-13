@@ -1,8 +1,6 @@
 module github.com/L92-Labs/myclip
 
-go 1.27.3
-
-toolchain go1.27.4
+go 1.27.5
 
 tool github.com/egoist/mygo/cmd/mygo
 
