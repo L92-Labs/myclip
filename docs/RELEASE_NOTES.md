@@ -1,21 +1,31 @@
-MyClip is an early-preview, fully local clipboard manager for macOS and Linux.
+MyClip 0.1.1 is an early preview of local clipboard history for macOS, Linux
+and Windows.
 
-- Search text and screenshots, pin clips, combine a paste stack, and paste
-  into another application.
-- Optional copy sound; macOS hold-to-cycle; English, French and Spanish.
-- Local SQLite history, user-only file permissions, password-manager type
-  exclusions, and fail-closed capture when settings cannot be read.
+## Changes since 0.1.0
 
-Choose the macOS universal DMG/ZIP or your Linux architecture's DEB/tar.gz.
-Linux archives include an install.sh for a user-local installation. Install
-GTK 3 and the optional paste/OCR/tray tools described in the README.
+- Windows x86-64 packages with bundled SQLite, clipboard capture, tray
+  controls and local OCR.
+- Edit and rename clips. Mark a clip as a snippet to expand date, time,
+  clipboard or UUID placeholders when pasting it.
+- Set regular-expression rules to pin or expire matches.
+- Export and import history and settings together as a JSON backup.
+- Updated Go and MyGo dependencies and Windows dependency notices.
 
-macOS builds are ad-hoc signed, not Developer ID signed or notarized.
-Gatekeeper may require Privacy & Security › Open Anyway. Do not disable
-Gatekeeper globally. Real Mac permissions, paste focus, Vision OCR and sound,
-plus native Wayland desktop behavior, still need hands-on validation.
-Linux ARM64 packages are cross-built, without a real ARM64 desktop test.
+## Downloads
 
-Verify SHA256SUMS and build provenance with
+| Platform | Packages |
+| --- | --- |
+| macOS, Apple Silicon or Intel | Universal DMG and ZIP |
+| Linux, x86-64 or ARM64 | DEB and portable tar.gz for each architecture |
+| Windows, x86-64 | Per-user setup EXE and portable ZIP |
+
+See the [installation guide](https://github.com/L92-Labs/myclip/blob/v0.1.1/README.md#download-and-install)
+for platform steps. All packages include SQLite and can run offline.
+Verify downloads against `SHA256SUMS` or verify build provenance with
 `gh attestation verify <download> --repo L92-Labs/myclip`.
-The installers contain LICENSE, NOTICE.md and THIRD_PARTY_NOTICES.txt.
+
+macOS packages are ad-hoc signed and unnotarized. Windows packages are
+unsigned. Linux desktop smoke tests run on x86-64 under Xvfb and Openbox.
+Linux ARM64 packages are cross-built. Native Wayland, real Mac permission
+and paste behavior, and Windows clipboard, paste and tray behavior still
+need hands-on testing.

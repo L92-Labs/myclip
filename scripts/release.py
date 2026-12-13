@@ -91,7 +91,7 @@ if __name__ == "__main__":
         expected |= {f"{prefix}-macos-universal.{suffix}" for suffix in ("dmg", "zip")}
         expected |= {f"{prefix}-windows-amd64.zip", f"{prefix}-windows-amd64-setup.exe"}
         if {x.name for x in files} != expected:
-            raise SystemExit("Release requires exactly the six expected installers")
+            raise SystemExit(f"Release requires exactly the {len(expected)} expected packages")
         (directory / "SHA256SUMS").write_text("".join(
             hashlib.sha256(x.read_bytes()).hexdigest() + "  " + x.name + "\n" for x in files))
     elif args.target:

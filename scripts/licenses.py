@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def generate():
     modules = {}
-    for platform in ("linux/amd64", "linux/arm64", "darwin/amd64", "darwin/arm64"):
+    for platform in ("linux/amd64", "linux/arm64", "darwin/amd64", "darwin/arm64", "windows/amd64"):
         system, arch = platform.split("/")
         env = dict(os.environ, GOOS=system, GOARCH=arch, CGO_ENABLED="0")
         output = subprocess.check_output([
